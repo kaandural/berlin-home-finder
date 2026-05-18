@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Berlin Home Finder 🏠</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--n:#1B2A4A;--n2:#2B3F6A;--t:#0F6E56;--t2:#1D9E75;--am:#BA7517;--rd:#A32D2D;--gn:#3B6D11;--bg:#F5F2EC;--sur:#FFFFFF;--sur2:#F0EDE6;--bdr:#D8D4CB;--txt:#2C2C2A;--mut:#888780}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+.hdr{background:var(--n);position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,.2)}
+.hdr-in{max-width:1200px;margin:0 auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:58px;gap:1rem}
+.logo{font-family:'Fraunces',serif;font-size:18px;color:#fff;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.logo-dot{width:7px;height:7px;background:var(--t2);border-radius:50%}
+.nav{display:flex;gap:2px;flex-wrap:wrap}
+.ntab{padding:5px 12px;font-size:12px;font-weight:500;color:rgba(255,255,255,.5);cursor:pointer;border-radius:6px;border:none;background:none;font-family:'DM Sans',sans-serif;transition:all .15s;white-space:nowrap}
+.ntab:hover{color:rgba(255,255,255,.8);background:rgba(255,255,255,.07)}
+.ntab.active{color:#fff;background:rgba(255,255,255,.14)}
+.main{max-width:1200px;margin:0 auto;padding:1.5rem}
+.page{display:none}.page.active{display:block}
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:14px;padding:1.25rem;margin-bottom:1.1rem}
+.card-title{font-family:'Fraunces',serif;font-size:15px;color:var(--n);margin-bottom:.9rem;display:flex;align-items:center;gap:7px}
+.asmp{background:var(--n);border-radius:12px;padding:.9rem 1.25rem;margin-bottom:1.1rem;display:grid;grid-template-columns:repeat(5,1fr);gap:.9rem}
+.asmp label{display:block;font-size:10px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.asmp input{width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:6px;color:#fff;font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;padding:5px 9px;outline:none;transition:border-color .2s}
+.asmp input:focus{border-color:var(--t2)}
+.how{background:linear-gradient(135deg,rgba(27,42,74,.04),rgba(15,110,86,.06));border:1px solid rgba(29,158,117,.2);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.1rem}
+.how-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin-bottom:.9rem}
+.how-step{display:flex;gap:9px;align-items:flex-start}
+.how-num{width:22px;height:22px;background:var(--t2);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
+.how-text{font-size:12px;color:var(--txt);line-height:1.5}
+.how-text strong{color:var(--n)}
+.btn{padding:8px 18px;border-radius:9px;border:none;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-p{background:var(--n);color:#fff}.btn-p:hover{background:var(--n2)}
+.btn-a{background:var(--t2);color:#fff}.btn-a:hover{background:var(--t)}
+.btn-g{background:transparent;color:var(--mut);border:1px solid var(--bdr)}.btn-g:hover{background:var(--sur2);color:var(--txt)}
+.btn-d{background:#FCEBEB;color:var(--rd);border:1px solid #F09595}.btn-d:hover{background:#F7C1C1}
+.btn-sm{padding:4px 10px;font-size:11px;border-radius:6px}
+.status{padding:7px 12px;border-radius:7px;font-size:12px;margin-top:8px;display:none;line-height:1.5}
+.status.ok{background:#EAF3DE;color:var(--gn);display:block}
+.status.err{background:#FCEBEB;color:var(--rd);display:block}
+.add-form{background:var(--sur);border:1px solid var(--bdr);border-radius:14px;padding:1.25rem;margin-bottom:1.1rem;display:none}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:.9rem}
+.s2{grid-column:span 2}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:10px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.field input,.field select,.field textarea{border:1.5px solid var(--bdr);border-radius:8px;padding:7px 10px;font-size:13px;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);outline:none;transition:border-color .2s;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--n)}
+.field textarea{resize:vertical;min-height:55px}
+.field input::placeholder,.field textarea::placeholder{color:var(--mut);font-size:12px}
+.form-actions{display:flex;gap:8px;justify-content:flex-end}
+.auto-verdict{background:linear-gradient(135deg,var(--n),#0F4F3A);border-radius:10px;padding:.9rem;margin-bottom:.9rem;display:none}
+.av-label{font-size:10px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.av-score{font-family:'Fraunces',serif;font-size:30px;color:#7FD1AE;float:right;margin-top:-5px}
+.av-text{font-size:12px;color:rgba(255,255,255,.8);line-height:1.6;clear:both}
+.apt-list{display:flex;flex-direction:column;gap:11px}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.apt-card{background:var(--sur);border:1px solid var(--bdr);border-radius:13px;padding:1.1rem;display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:start;transition:box-shadow .2s,transform .15s;animation:fu .35s ease;position:relative;overflow:hidden}
+.apt-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px}
+.apt-card.r1::before{background:linear-gradient(180deg,var(--t2),var(--t))}
+.apt-card.r2::before{background:linear-gradient(180deg,#E8A030,var(--am))}
+.apt-card.r3::before{background:linear-gradient(180deg,var(--n2),var(--n))}
+.apt-card:hover{box-shadow:0 6px 24px rgba(27,42,74,.1);transform:translateY(-1px)}
+.rnum{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:20px;flex-shrink:0}
+.rn1{background:#E1F5EE;color:var(--t2)}.rn2{background:#FAEEDA;color:var(--am)}.rn3{background:#E6F1FB;color:var(--n)}.rnn{background:var(--sur2);color:var(--mut)}
+.apt-name{font-family:'Fraunces',serif;font-size:16px;color:var(--n);margin-bottom:1px}
+.apt-addr{font-size:11px;color:var(--mut);margin-bottom:7px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px}
+.t-type{background:#E6F1FB;color:#185FA5}.t-ok{background:#EAF3DE;color:var(--gn)}.t-w{background:#FAEEDA;color:var(--am)}.t-b{background:#FCEBEB;color:var(--rd)}.t-g{background:var(--sur2);color:var(--mut)}
+.mrow{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
+.met{background:var(--bg);border-radius:7px;padding:5px 9px}
+.met-l{font-size:9px;color:var(--mut);margin-bottom:1px;text-transform:uppercase;letter-spacing:.04em}
+.met-v{font-size:12px;font-weight:700}
+.srow{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.str{flex:1;height:5px;background:var(--bdr);border-radius:3px;overflow:hidden}
+.sfill{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.afoot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.fstats{font-size:11px;color:var(--mut)}.fstats strong{color:var(--txt)}
+.factions{display:flex;gap:4px;align-items:center}
+.lbtn{width:30px;height:30px;border-radius:7px;border:1px solid var(--bdr);background:var(--bg);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.lbtn:hover{background:#FCEBEB}.lbtn.liked{background:#FCEBEB;border-color:var(--rd)}
+.apt-verdict{font-size:11px;color:var(--txt);margin-top:7px;padding:6px 10px;background:var(--bg);border-radius:7px;border-left:3px solid var(--t2);line-height:1.6}
+.apt-note{font-size:11px;margin-top:6px;padding:5px 9px;background:#FFF5F5;border-radius:6px;border-left:3px solid var(--rd);color:#6B1A1A;line-height:1.5}
+.empty{text-align:center;padding:4rem 2rem;color:var(--mut)}
+.empty-icon{font-size:52px;margin-bottom:.8rem}
+.empty h3{font-family:'Fraunces',serif;font-size:20px;color:var(--n);margin-bottom:6px}
+.empty p{font-size:13px;line-height:1.7;max-width:380px;margin:0 auto}
+.pills{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:.9rem}
+.pill{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:500;border:1.5px solid var(--bdr);background:var(--bg);cursor:pointer;transition:all .15s;color:var(--mut)}
+.pill.on{border-color:var(--n);background:var(--n);color:#fff}
+.twrap{overflow-x:auto;border-radius:9px;border:1px solid var(--bdr)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead tr{background:var(--n)}
+thead th{padding:9px 11px;text-align:right;font-weight:500;font-size:10px;color:rgba(255,255,255,.8)}
+thead th:first-child{text-align:left}
+tbody tr:nth-child(even) td{background:var(--bg)}
+tbody tr:hover td{background:#E6F1FB!important}
+td{padding:8px 11px;border-bottom:1px solid var(--bdr);text-align:right}
+td:first-child{text-align:left;font-weight:600;color:var(--n)}
+.tg{color:var(--gn);font-weight:700}.tb{color:var(--rd);font-weight:700}.thl td{background:#E1F5EE!important}
+.begrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin-bottom:1.2rem}
+.becard{background:var(--sur);border:1px solid var(--bdr);border-radius:11px;padding:.9rem}
+.becard-name{font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:7px}
+.berow{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--bdr);font-size:12px}
+.berow:last-child{border-bottom:none}
+.berow-l{color:var(--mut)}.berow-v{font-weight:700}
+.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}
+.fcard{background:var(--sur);border:1px solid var(--bdr);border-radius:11px;padding:.9rem}
+.fcard-name{font-family:'Fraunces',serif;font-size:14px;color:var(--n);margin-bottom:7px}
+.frow{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--bdr)}
+.frow:last-child{border-bottom:none}
+.frow-l{color:var(--mut)}.frow-v{font-weight:700}
+.sync-box{background:var(--sur);border:1px solid var(--bdr);border-radius:14px;padding:1.25rem;margin-bottom:1.1rem}
+.code-area{font-family:monospace;font-size:11px;background:var(--sur2);border:1px solid var(--bdr);border-radius:8px;padding:.8rem;word-break:break-all;max-height:80px;overflow-y:auto;line-height:1.5;color:var(--txt);margin:.5rem 0}
+.disclaimer{font-size:10px;color:var(--mut);margin-top:1.5rem;padding:10px 14px;background:var(--sur);border-radius:9px;border:1px solid var(--bdr);line-height:1.6}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:3px}
+@media(max-width:640px){
+  .main{padding:1rem}.hdr-in{padding:0 1rem}
+  .ntab span{display:none}
+  .asmp{grid-template-columns:repeat(2,1fr)}
+  .how-steps{grid-template-columns:1fr 1fr}
+  .mrow{grid-template-columns:repeat(2,1fr)}
+  .apt-card{grid-template-columns:1fr}.rnum{display:none}
+  .form-grid{grid-template-columns:1fr}.s2{grid-column:span 1}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-in">
+    <div class="logo"><div class="logo-dot"></div>Berlin Home Finder</div>
+    <nav class="nav">
+      <button class="ntab active" onclick="gp('ranking',this)">🏆 <span>Ranking</span></button>
+      <button class="ntab" onclick="gp('yby',this)">📅 <span>Year by Year</span></button>
+      <button class="ntab" onclick="gp('be',this)">🎯 <span>Breakeven</span></button>
+      <button class="ntab" onclick="gp('favs',this)">❤️ <span>Saved</span></button>
+      <button class="ntab" onclick="gp('sync',this)">💑 <span>Share</span></button>
+    </nav>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- RANKING -->
+<div class="page active" id="page-ranking">
+  <div class="asmp">
+    <div><label>Income/mo (€)</label><input type="number" id="a-income" value="5500" step="100"></div>
+    <div><label>Equity (€)</label><input type="number" id="a-equity" value="50000" step="5000"></div>
+    <div><label>Rate (%)</label><input type="number" id="a-rate" value="3.8" step="0.1"></div>
+    <div><label>Term (yrs)</label><input type="number" id="a-term" value="20" step="5"></div>
+    <div><label>Appr. (%/yr)</label><input type="number" id="a-appr" value="2.0" step="0.5"></div>
+  </div>
+
+  <div class="how">
+    <div class="how-steps">
+      <div class="how-step"><div class="how-num">1</div><div class="how-text"><strong>Paste URL in Claude chat</strong> — any ImmoScout24 or Immowelt link</div></div>
+      <div class="how-step"><div class="how-num">2</div><div class="how-text"><strong>Claude fetches it</strong> — reads the full listing through your browser</div></div>
+      <div class="how-step"><div class="how-num">3</div><div class="how-text"><strong>Claude analyses it</strong> — verdict, flags risks, pre-fills the form</div></div>
+      <div class="how-step"><div class="how-num">4</div><div class="how-text"><strong>Confirm & add</strong> — one click and it appears in your ranking</div></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="btn btn-p" onclick="openAdd()">+ Add apartment</button>
+      <span style="font-size:12px;color:var(--mut)" id="count-lbl">0 apartments</span>
+    </div>
+    <div id="status" class="status"></div>
+  </div>
+
+  <!-- ADD FORM -->
+  <div class="add-form" id="add-form">
+    <div style="font-family:'Fraunces',serif;font-size:16px;color:var(--n);margin-bottom:.8rem" id="form-title">Add apartment</div>
+    <div class="auto-verdict" id="auto-verdict">
+      <div class="av-score" id="av-score"></div>
+      <div class="av-label">Claude's verdict</div>
+      <div class="av-text" id="av-text"></div>
+    </div>
+    <div class="form-grid">
+      <div class="field s2"><label>Name *</label><input id="f-name" placeholder="e.g. Biesdorf Penthouse"></div>
+      <div class="field"><label>Price (€) *</label><input type="number" id="f-price" placeholder="370000"></div>
+      <div class="field"><label>Size (m²) *</label><input type="number" id="f-size" placeholder="107"></div>
+      <div class="field"><label>Rooms</label><input type="number" id="f-rooms" placeholder="2" step="0.5"></div>
+      <div class="field"><label>Type</label><select id="f-type"><option>Penthouse</option><option>Maisonette</option><option selected>Dachgeschoss</option><option>Terrassenwohnung</option><option>Loft</option><option>Wohnung</option></select></div>
+      <div class="field s2"><label>Address / District</label><input id="f-addr" placeholder="Biesdorf, 12683 Berlin"></div>
+      <div class="field"><label>Hausgeld (€/mo)</label><input type="number" id="f-hg" placeholder="578"></div>
+      <div class="field"><label>Agent fee?</label><select id="f-prov"><option value="0.0357">Yes — 3.57%</option><option value="0">No — Provisionsfrei</option></select></div>
+      <div class="field"><label>Energy class</label><select id="f-energy"><option>A+</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option value="?" selected>Unknown</option></select></div>
+      <div class="field"><label>Bezugsfrei?</label><select id="f-vacant"><option value="1">Yes</option><option value="0">No (vermietet)</option></select></div>
+      <div class="field"><label>Year built</label><input type="number" id="f-year" placeholder="2001"></div>
+      <div class="field"><label>Appreciation (%/yr)</label><input type="number" id="f-appr-apt" placeholder="2.0" step="0.5"></div>
+      <div class="field s2"><label>Listing URL</label><input id="f-url" placeholder="https://www.immobilienscout24.de/expose/…"></div>
+      <div class="field s2"><label>Notes & warnings (shown on card)</label><textarea id="f-notes" placeholder="e.g. ⚠ Erbpacht bis 2092. Hausgeld €578 + Erbbauzins €51. Kamin, Sauna."></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-g" onclick="closeAdd()">Cancel</button>
+      <button class="btn btn-a" id="save-btn" onclick="saveApt()">Add to ranking ✓</button>
+    </div>
+  </div>
+
+  <div class="apt-list" id="apt-list"></div>
+  <div class="disclaimer">⚠ All financial figures are estimates based on your assumptions above. Always consult a bank and notary before purchasing. Not financial advice.</div>
+</div>
+
+<!-- YEAR BY YEAR -->
+<div class="page" id="page-yby">
+  <div class="card"><div class="card-title">📅 Year-by-Year Projection</div>
+    <p style="font-size:13px;color:var(--mut);margin-bottom:.8rem">Select apartments to compare. ✓ = resale breakeven year.</p>
+    <div class="pills" id="yby-pills"></div>
+  </div>
+  <div id="yby-out"></div>
+</div>
+
+<!-- BREAKEVEN -->
+<div class="page" id="page-be">
+  <div class="card"><div class="card-title">🎯 Breakeven Analysis</div>
+    <p style="font-size:13px;color:var(--mut);margin-bottom:.9rem">When do you get your money back? Includes all buying costs, interest, Hausgeld and 6% exit costs on sale.</p>
+  </div>
+  <div class="begrid" id="be-cards"></div>
+  <div class="card"><div class="card-title">📊 Side-by-Side Comparison</div>
+    <div class="twrap"><table id="be-tbl"></table></div>
+  </div>
+</div>
+
+<!-- SAVED -->
+<div class="page" id="page-favs">
+  <div class="card"><div class="card-title">❤️ Saved Apartments</div>
+    <p style="font-size:13px;color:var(--mut);margin-bottom:.5rem">Heart any apartment in the ranking to save it here. Great for comparing your final shortlist with your wife.</p>
+  </div>
+  <div id="favs-out"></div>
+</div>
+
+<!-- SHARE -->
+<div class="page" id="page-sync">
+  <div class="sync-box">
+    <div style="font-family:'Fraunces',serif;font-size:16px;color:var(--n);margin-bottom:.4rem">💑 Share with your wife</div>
+    <p style="font-size:13px;color:var(--mut);margin-bottom:.8rem;line-height:1.5">Copy this code and send it to her via WhatsApp or email. She pastes it in her copy of the tool to get your exact list.</p>
+    <div class="code-area" id="export-code"></div>
+    <div style="display:flex;gap:8px;margin-bottom:1.4rem;align-items:center">
+      <button class="btn btn-p" onclick="copyExport()">📋 Copy code</button>
+      <span id="copy-ok" style="font-size:12px;color:var(--t2);display:none">Copied! ✓</span>
+    </div>
+    <div style="font-size:13px;font-weight:600;color:var(--n);margin-bottom:.5rem">Import from her</div>
+    <textarea id="import-input" rows="3" style="width:100%;border:1px solid var(--bdr);border-radius:8px;padding:8px;font-size:11px;font-family:monospace;background:var(--bg);color:var(--txt);outline:none;resize:vertical;margin-bottom:8px" placeholder="Paste her export code here…"></textarea>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-p" onclick="importData()">Import & merge ↗</button>
+      <span id="import-ok" style="font-size:12px;color:var(--t2);display:none"></span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">🔗 Get a permanent link for both of you</div>
+    <p style="font-size:13px;color:var(--mut);line-height:1.7;margin-bottom:.8rem">Follow these 5 steps to host it on GitHub Pages — free, permanent URL, works on any device:</p>
+    <ol style="font-size:13px;color:var(--txt);line-height:2.2;padding-left:1.3rem">
+      <li>Go to <strong>github.com</strong> → create a free account → click <strong>+ New repository</strong></li>
+      <li>Name it <strong>berlin-homes</strong> → set to <strong>Public</strong> → click Create</li>
+      <li>Download the HTML file Claude shared in chat → rename it to <strong>index.html</strong></li>
+      <li>In your new repo: click <strong>"uploading an existing file"</strong> → drag index.html → Commit changes</li>
+      <li>Go to <strong>Settings → Pages</strong> → Branch: main → Save → wait 60 seconds</li>
+    </ol>
+    <div style="margin-top:.9rem;padding:8px 12px;background:var(--bg);border-radius:8px;font-size:13px;color:var(--n)">
+      Your URL: <strong>https://YOUR-USERNAME.github.io/berlin-homes</strong>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const NB_A=.145,NB_0=.08,SELL=.06,SK='bhf-v3';
+let apts=[],liked=new Set(),ybyOn=new Set(),editId=null;
+try{const d=JSON.parse(localStorage.getItem(SK)||'null');if(d){apts=d.apts||[];liked=new Set(d.liked||[]);}}catch(e){}
+
+const fe=id=>document.getElementById(id);
+const fmt=n=>'€'+Math.round(Math.abs(n)).toLocaleString('de-DE');
+const fmtP=n=>(n*100).toFixed(1)+'%';
+
+function ga(){return{income:parseFloat(fe('a-income').value)||5500,equity:parseFloat(fe('a-equity').value)||50000,rate:parseFloat(fe('a-rate').value)/100||.038,term:parseFloat(fe('a-term').value)||20,appr:parseFloat(fe('a-appr').value)/100||.02}}
+function mp(P,r,t){const m=r/12,n=t*12;if(!m)return P/n;return P*m*Math.pow(1+m,n)/(Math.pow(1+m,n)-1)}
+function rb(P,y,r,t){const m=r/12,n=t*12,pay=mp(P,r,t);let b=P;for(let i=0;i<Math.min(Math.round(y*12),n);i++){b=b*(1+m)-pay;if(b<0)return 0}return Math.max(0,b)}
+function ip(P,y,r,t){const m=r/12,pay=mp(P,r,t);let b=P,tot=0;for(let i=0;i<Math.min(Math.round(y*12),Math.round(t*12));i++){const int=b*m;tot+=int;b=b*(1+m)-pay;if(b<0)break}return tot}
+function loan(apt){return(apt.price+apt.price*(apt.prov===0?NB_0:NB_A))-ga().equity}
+function calc(apt){const a=ga(),l=loan(apt),pay=mp(l,a.rate,a.term),hg=apt.hg||280,tot=pay+hg;return{l,pay,hg,tot,pct:tot/a.income}}
+function score(apt){
+  const{pct}=calc(apt);let s=0;
+  s+=pct<=.30?25:pct<=.35?18:pct<=.40?10:3;
+  const p=apt.price/apt.size;s+=p<4000?20:p<5000?16:p<6000?12:p<7000?8:4;
+  s+=apt.size>=90?15:apt.size>=80?13:apt.size>=70?11:apt.size>=65?9:7;
+  s+=apt.rooms>=3?10:apt.rooms>=2.5?7:5;
+  const em={'A+':10,'A':9,'B':8,'C':7,'D':5,'E':3,'F':1,'G':0,'H':0,'?':4};
+  s+=em[apt.energy]??4;
+  s+=apt.prov===0?8:0;s+=apt.vacant?7:0;
+  const yr=apt.yearBuilt;s+=!yr?2:yr>=2015?5:yr>=2000?4:yr>=1970?3:3;
+  if(apt.notes&&apt.notes.toLowerCase().includes('erbpacht'))s=Math.max(s-12,0);
+  if((apt.hg||0)>450)s=Math.max(s-5,0);
+  return Math.min(100,s);
+}
+function beYr(apt){
+  const a=ga(),l=loan(apt),hg=apt.hg||280,nb=apt.prov===0?NB_0:NB_A,appr=apt.appr||a.appr;
+  for(let y=1;y<=35;y++){
+    const sale=apt.price*Math.pow(1+appr,y)*(1-SELL);
+    const tc=(apt.price+apt.price*nb)+ip(l,y,a.rate,a.term)+hg*12*y;
+    if((sale-rb(l,y,a.rate,a.term)+a.equity)>=(tc-a.equity))return y;
+  }return null;
+}
+function eqAt(apt,y){const a=ga(),l=loan(apt),appr=apt.appr||a.appr;return a.equity+(l-rb(l,y,a.rate,a.term))+(apt.price*Math.pow(1+appr,y)-apt.price)}
+function sorted(){return[...apts].map(a=>({...a,sc:score(a)})).sort((a,b)=>b.sc-a.sc).slice(0,5)}
+function persist(){try{localStorage.setItem(SK,JSON.stringify({apts,liked:[...liked]}))}catch(e){}}
+
+function verdict(apt){
+  const a=ga(),{tot,pct}=calc(apt),sc=score(apt),be=beYr(apt);let t=[];
+  if(pct<=.30)t.push('Comfortable at '+fmtP(pct)+' of income.');
+  else if(pct<=.35)t.push('Within 35% comfort zone at '+fmtP(pct)+' of income.');
+  else if(pct<=.42)t.push('Slightly stretched at '+fmtP(pct)+' of income — tight but possible.');
+  else t.push('Over budget at '+fmtP(pct)+' of income — exceeds 35% limit significantly.');
+  const ppm=apt.price/apt.size;
+  if(ppm<4000)t.push('Excellent value at '+fmt(ppm)+'/m².');
+  else if(ppm<5000)t.push('Good price at '+fmt(ppm)+'/m².');
+  else if(ppm<6500)t.push('Premium price at '+fmt(ppm)+'/m².');
+  else t.push('Very high at '+fmt(ppm)+'/m² — scrutinise carefully.');
+  if(apt.notes&&apt.notes.toLowerCase().includes('erbpacht'))t.push('⚠ Erbpacht: land not owned — resale harder, some banks charge premium rates.');
+  if((apt.hg||0)>450)t.push('Hausgeld of '+fmt(apt.hg)+'/mo is unusually high.');
+  if(['F','G','H'].includes(apt.energy))t.push('Energy class '+apt.energy+' means high heating bills and possible future renovation obligations.');
+  else if(['A+','A','B','C'].includes(apt.energy))t.push('Good energy class '+apt.energy+'.');
+  if(apt.prov===0)t.push('No agent fee saves ~'+fmt(apt.price*.0357)+'.');
+  if(be)t.push('Resale breakeven in ~'+be+' years.');
+  return{sc,text:t.join(' ')};
+}
+
+function gp(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('active'));
+  fe('page-'+id).classList.add('active');btn.classList.add('active');
+  fe('add-form').style.display='none';
+  if(id==='yby')renderYby();if(id==='be')renderBE();if(id==='favs')renderFavs();
+  if(id==='sync')updateExport();
+}
+
+function openAdd(data,eid){
+  editId=eid||null;
+  fe('form-title').textContent=eid?'Edit apartment':'Add apartment';
+  fe('save-btn').textContent=eid?'Save changes ✓':'Add to ranking ✓';
+  ['f-name','f-price','f-size','f-rooms','f-hg','f-year','f-appr-apt','f-url','f-notes'].forEach(id=>{const el=fe(id);if(el)el.value=''});
+  fe('f-type').value='Dachgeschoss';fe('f-prov').value='0.0357';fe('f-energy').value='?';fe('f-vacant').value='1';
+  fe('auto-verdict').style.display='none';
+  if(data){
+    fe('f-name').value=data.name||'';fe('f-price').value=data.price||'';fe('f-size').value=data.size||'';
+    fe('f-rooms').value=data.rooms||2;fe('f-type').value=data.type||'Dachgeschoss';fe('f-addr').value=data.address||'';
+    fe('f-hg').value=data.hg||'';fe('f-prov').value=data.prov!==undefined?data.prov:0.0357;
+    fe('f-energy').value=data.energy||'?';fe('f-vacant').value=data.vacant?'1':'0';
+    fe('f-year').value=data.yearBuilt||'';fe('f-appr-apt').value=data.appr?data.appr*100:'';
+    fe('f-url').value=data.url||'';fe('f-notes').value=data.notes||'';
+    if(!eid&&data.price&&data.size){
+      const v=verdict(data);
+      fe('av-text').textContent=v.text;fe('av-score').textContent=v.sc+'/100';
+      fe('auto-verdict').style.display='block';
+    }
+  }
+  fe('add-form').style.display='block';
+  fe('add-form').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function closeAdd(){fe('add-form').style.display='none';editId=null;}
+
+function saveApt(){
+  const name=fe('f-name').value.trim(),price=parseFloat(fe('f-price').value),size=parseFloat(fe('f-size').value);
+  if(!name||!price||!size){alert('Name, price and size are required.');return;}
+  const apt={id:editId||Date.now(),name,price,size,rooms:parseFloat(fe('f-rooms').value)||2,type:fe('f-type').value,address:fe('f-addr').value||'Berlin',hg:parseFloat(fe('f-hg').value)||null,prov:parseFloat(fe('f-prov').value),energy:fe('f-energy').value,vacant:fe('f-vacant').value==='1',yearBuilt:parseInt(fe('f-year').value)||null,appr:parseFloat(fe('f-appr-apt').value)?parseFloat(fe('f-appr-apt').value)/100:null,url:fe('f-url').value||null,notes:fe('f-notes').value.trim()||''};
+  if(editId){apts=apts.map(a=>a.id===editId?apt:a);}else{apts.push(apt);}
+  persist();closeAdd();
+  const st=fe('status');st.textContent=(editId?'Updated':'✓ Added')+': "'+name+'"';st.className='status ok';setTimeout(()=>{st.className='status'},5000);
+  renderAll();
+}
+
+function rm(id){if(!confirm('Remove this apartment?'))return;apts=apts.filter(a=>a.id!==id);liked.delete(id);ybyOn.delete(id);persist();renderAll();}
+function toggleLike(id){liked.has(id)?liked.delete(id):liked.add(id);persist();renderAll();if(fe('page-favs').classList.contains('active'))renderFavs();}
+
+function renderRanking(){
+  const s=sorted(),a=ga();
+  fe('count-lbl').textContent=apts.length+' apartment'+(apts.length!==1?'s':'')+' · top '+Math.min(apts.length,5)+' shown';
+  const list=fe('apt-list');
+  if(!s.length){list.innerHTML='<div class="empty"><div class="empty-icon">🏠</div><h3>No apartments yet</h3><p>Paste a listing URL in the Claude chat — Claude fetches it, analyses it, and pre-fills the form for you.</p></div>';return;}
+  list.innerHTML=s.map((apt,i)=>{
+    const rank=i+1,{pay,hg,tot,pct}=calc(apt),be=beYr(apt),sc=apt.sc;
+    const sc_col=sc>=75?'#1D9E75':sc>=60?'#BA7517':'#A32D2D';
+    const pct_col=pct>.40?'var(--rd)':pct>.35?'var(--am)':'var(--gn)';
+    const etag=['A+','A','B','C'].includes(apt.energy)?'t-ok':['E','F','G','H'].includes(apt.energy)?'t-b':'t-w';
+    const rc=rank<=3?'r'+rank:'',rnc=rank===1?'rn1':rank===2?'rn2':rank===3?'rn3':'rnn';
+    const apprShow=apt.appr?+(apt.appr*100).toFixed(1)+'%':+(a.appr*100).toFixed(1)+'%';
+    const v=verdict(apt);
+    const isWarn=apt.notes&&(apt.notes.includes('⚠')||apt.notes.toLowerCase().includes('erbpacht'));
+    const safeJson=JSON.stringify(apt).replace(/\\/g,'\\\\').replace(/`/g,'\\`').replace(/\$/g,'\\$');
+    return`<div class="apt-card ${rc}">
+      <div class="rnum ${rnc}">${rank}</div>
+      <div>
+        <div class="apt-name">${apt.name}</div>
+        <div class="apt-addr">${apt.address}</div>
+        <div class="tags">
+          <span class="tag t-type">${apt.type}</span>
+          <span class="tag ${pct>.35?'t-b':pct>.30?'t-w':'t-ok'}">${fmtP(pct)} income</span>
+          <span class="tag ${etag}">Energy ${apt.energy}</span>
+          ${apt.prov===0?'<span class="tag t-ok">Provisionsfrei</span>':''}
+          ${apt.vacant?'<span class="tag t-ok">Bezugsfrei</span>':'<span class="tag t-b">Vermietet</span>'}
+          ${apt.yearBuilt?`<span class="tag t-g">Built ${apt.yearBuilt}</span>`:''}
+          <span class="tag t-g">↑${apprShow}/yr</span>
+        </div>
+        <div class="mrow">
+          <div class="met"><div class="met-l">Price</div><div class="met-v">${fmt(apt.price)}</div></div>
+          <div class="met"><div class="met-l">Size</div><div class="met-v">${apt.size} m²</div></div>
+          <div class="met"><div class="met-l">€/m²</div><div class="met-v">${fmt(apt.price/apt.size)}</div></div>
+          <div class="met"><div class="met-l">Mortgage/mo</div><div class="met-v">${fmt(pay)}</div></div>
+          <div class="met"><div class="met-l">Hausgeld/mo</div><div class="met-v">${fmt(hg)}</div></div>
+          <div class="met"><div class="met-l">Total/mo</div><div class="met-v" style="color:${pct_col}">${fmt(tot)}</div></div>
+          <div class="met"><div class="met-l">Equity yr10</div><div class="met-v" style="color:var(--t2)">${fmt(eqAt(apt,10))}</div></div>
+          <div class="met"><div class="met-l">Breakeven</div><div class="met-v">${be?be+' yrs':'>35'}</div></div>
+        </div>
+        <div class="srow">
+          <span style="font-size:11px;color:var(--mut);width:38px">Score</span>
+          <div class="str"><div class="sfill" style="width:${sc}%;background:${sc_col}"></div></div>
+          <span style="font-size:12px;font-weight:700;color:${sc_col};width:38px;text-align:right">${sc}/100</span>
+        </div>
+        <div class="afoot">
+          <div class="fstats">Yr5: <strong>${fmt(eqAt(apt,5))}</strong> · Yr10: <strong>${fmt(eqAt(apt,10))}</strong> · Yr20: <strong>${fmt(eqAt(apt,20))}</strong></div>
+          <div class="factions">
+            ${apt.url?`<a href="${apt.url}" target="_blank" class="btn btn-g btn-sm">View ↗</a>`:''}
+            <button class="lbtn ${liked.has(apt.id)?'liked':''}" onclick="toggleLike(${apt.id})">${liked.has(apt.id)?'❤️':'🤍'}</button>
+            <button class="btn btn-g btn-sm" onclick='openAdd(JSON.parse(`${safeJson}`),${apt.id})'>✏️</button>
+            <button class="btn btn-d btn-sm" onclick="rm(${apt.id})">✕</button>
+          </div>
+        </div>
+        <div class="apt-verdict">${v.text}</div>
+        ${apt.notes?`<div class="apt-note">${apt.notes}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderYby(){
+  const s=sorted();
+  fe('yby-pills').innerHTML=s.map(a=>`<div class="pill ${ybyOn.has(a.id)?'on':''}" onclick="togYby(${a.id})">${a.name}</div>`).join('');
+  const active=s.filter(a=>ybyOn.has(a.id)),out=fe('yby-out');
+  if(!active.length){out.innerHTML='<div class="card"><p style="font-size:13px;color:var(--mut)">Select apartments above to see projections.</p></div>';return;}
+  const a=ga(),yrs=[1,2,3,5,7,10,12,15,20];
+  out.innerHTML=active.map(apt=>{
+    const l=loan(apt),pay=mp(l,a.rate,a.term),hg=apt.hg||280,be=beYr(apt),appr=apt.appr||a.appr;
+    return`<div class="card"><div class="card-title">🏠 ${apt.name} <span style="font-size:11px;font-weight:400;color:var(--mut)">${fmt(apt.price)} · ${apt.size}m² · ${+(appr*100).toFixed(1)}%/yr</span></div>
+    <div class="twrap"><table>
+      <thead><tr><th>Year</th><th>Mortgage/mo</th><th>Hausgeld/mo</th><th>Total/mo</th><th>% income</th><th>Loan left</th><th>Equity built</th><th>Property value</th></tr></thead>
+      <tbody>${yrs.map(y=>{
+        const rbal=rb(l,y,a.rate,a.term),pv=Math.round(apt.price*Math.pow(1+appr,y));
+        const eq=Math.round(a.equity+(l-rbal)+(pv-apt.price)),tm=pay+hg,pct=tm/a.income,isBE=be===y;
+        return`<tr class="${isBE?'thl':''}"><td>${2026+y-1}${isBE?' ✓':''}</td><td>${fmt(pay)}</td><td>${fmt(hg)}</td><td class="${pct>.35?'tb':''}">${fmt(tm)}</td><td class="${pct>.35?'tb':'tg'}">${fmtP(pct)}</td><td>${fmt(rbal)}</td><td class="tg">${fmt(eq)}</td><td>${fmt(pv)}</td></tr>`;
+      }).join('')}</tbody>
+    </table></div></div>`;
+  }).join('');
+}
+function togYby(id){ybyOn.has(id)?ybyOn.delete(id):ybyOn.add(id);renderYby();}
+
+function renderBE(){
+  const s=sorted(),a=ga();
+  fe('be-cards').innerHTML=s.map(apt=>{
+    const l=loan(apt),pay=mp(l,a.rate,a.term),hg=apt.hg||280,tot=pay+hg,pct=tot/a.income;
+    const be=beYr(apt),bec=!be||be>20?'var(--rd)':be<=12?'var(--gn)':'var(--am)';
+    return`<div class="becard"><div class="becard-name">${apt.name}</div>
+      <div class="berow"><span class="berow-l">Resale breakeven</span><span class="berow-v" style="color:${bec}">${be?be+' yrs':'>35 yrs'}</span></div>
+      <div class="berow"><span class="berow-l">Monthly total</span><span class="berow-v">${fmt(tot)}</span></div>
+      <div class="berow"><span class="berow-l">% of income</span><span class="berow-v" style="color:${pct>.35?'var(--rd)':'var(--gn)'}">${fmtP(pct)}</span></div>
+      <div class="berow"><span class="berow-l">Equity yr 5</span><span class="berow-v" style="color:var(--t2)">${fmt(eqAt(apt,5))}</span></div>
+      <div class="berow"><span class="berow-l">Equity yr 10</span><span class="berow-v" style="color:var(--t2)">${fmt(eqAt(apt,10))}</span></div>
+      <div class="berow"><span class="berow-l">Equity yr 20</span><span class="berow-v" style="color:var(--t2)">${fmt(eqAt(apt,20))}</span></div>
+      <div class="berow"><span class="berow-l">Interest paid 20yr</span><span class="berow-v" style="color:var(--rd)">${fmt(ip(l,20,a.rate,a.term))}</span></div>
+      <div class="berow"><span class="berow-l">Score</span><span class="berow-v">${apt.sc}/100</span></div>
+    </div>`;
+  }).join('');
+  const rows=[['Metric',...s.map(a=>a.name.split(' ').slice(0,2).join(' '))],['Price',...s.map(a=>fmt(a.price))],['Size',...s.map(a=>a.size+' m²')],['€/m²',...s.map(a=>fmt(a.price/a.size))],['Monthly total',...s.map(a=>fmt(calc(a).tot))],['% income',...s.map(a=>fmtP(calc(a).pct))],['Breakeven',...s.map(a=>{const b=beYr(a);return b?b+' yrs':'>35 yrs'})],['Equity yr5',...s.map(a=>fmt(eqAt(a,5)))],['Equity yr10',...s.map(a=>fmt(eqAt(a,10)))],['Equity yr20',...s.map(a=>fmt(eqAt(a,20)))],['Score',...s.map(a=>a.sc+'/100')]];
+  fe('be-tbl').innerHTML=`<thead><tr>${rows[0].map((h,i)=>`<th style="${i===0?'text-align:left':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+
+function renderFavs(){
+  const favs=apts.filter(a=>liked.has(a.id)).map(a=>({...a,sc:score(a)}));
+  const out=fe('favs-out');
+  if(!favs.length){out.innerHTML='<div class="empty"><div class="empty-icon">🤍</div><h3>No saved apartments</h3><p>Tap the 🤍 on any apartment card to save it here for easy comparison with your wife.</p></div>';return;}
+  out.innerHTML='<div class="fcols">'+favs.map(apt=>{
+    const{tot,pct}=calc(apt),be=beYr(apt);
+    return`<div class="fcard"><div class="fcard-name">${apt.name}</div>
+      <div class="frow"><span class="frow-l">Price</span><span class="frow-v">${fmt(apt.price)}</span></div>
+      <div class="frow"><span class="frow-l">Size</span><span class="frow-v">${apt.size} m²</span></div>
+      <div class="frow"><span class="frow-l">Monthly total</span><span class="frow-v" style="color:${pct>.35?'var(--rd)':'var(--gn)'}">${fmt(tot)}</span></div>
+      <div class="frow"><span class="frow-l">% income</span><span class="frow-v">${fmtP(pct)}</span></div>
+      <div class="frow"><span class="frow-l">Breakeven</span><span class="frow-v">${be?be+' yrs':'>35 yrs'}</span></div>
+      <div class="frow"><span class="frow-l">Equity yr10</span><span class="frow-v" style="color:var(--t2)">${fmt(eqAt(apt,10))}</span></div>
+      <div class="frow"><span class="frow-l">Score</span><span class="frow-v">${apt.sc}/100</span></div>
+      ${apt.url?`<div class="frow"><span class="frow-l">Link</span><a href="${apt.url}" target="_blank" style="color:var(--t2);font-size:12px">View ↗</a></div>`:''}
+      ${apt.notes?`<div style="margin-top:7px;padding:5px 8px;background:var(--bg);border-radius:6px;font-size:11px;color:var(--mut);line-height:1.5">${apt.notes}</div>`:''}
+    </div>`;
+  }).join('')+'</div>';
+}
+
+function renderAll(){
+  renderRanking();
+  if(fe('page-yby').classList.contains('active'))renderYby();
+  if(fe('page-be').classList.contains('active'))renderBE();
+  if(fe('page-favs').classList.contains('active'))renderFavs();
+}
+
+function updateExport(){const code=btoa(unescape(encodeURIComponent(JSON.stringify({apts,liked:[...liked],v:3}))));fe('export-code').textContent=code;}
+function copyExport(){navigator.clipboard.writeText(fe('export-code').textContent).then(()=>{fe('copy-ok').style.display='inline';setTimeout(()=>{fe('copy-ok').style.display='none'},3000);});}
+function importData(){
+  try{
+    const raw=decodeURIComponent(escape(atob(fe('import-input').value.trim())));
+    const d=JSON.parse(raw);let added=0;
+    (d.apts||[]).forEach(a=>{if(!apts.find(x=>x.id===a.id)){apts.push(a);added++;}});
+    (d.liked||[]).forEach(id=>liked.add(Number(id)));
+    persist();renderAll();
+    fe('import-ok').textContent='✓ Merged '+added+' apartment'+(added!==1?'s':'');
+    fe('import-ok').style.display='inline';
+    setTimeout(()=>{fe('import-ok').style.display='none'},4000);
+  }catch(e){alert('Invalid code — paste the full export code.');}
+}
+
+window.addFromChat=function(data){
+  openAdd(data,null);
+  const st=fe('status');st.textContent='✓ Data loaded from Claude — review and confirm below';st.className='status ok';setTimeout(()=>{st.className='status'},6000);
+};
+
+['a-income','a-equity','a-rate','a-term','a-appr'].forEach(id=>fe(id).addEventListener('input',renderAll));
+
+if(!apts.length){
+  apts=[{id:1748000001,name:"Biesdorf Penthouse",address:"Biesdorf, 12683 Berlin",type:"Penthouse",price:370000,size:107,rooms:2,hg:629,prov:0.0357,energy:"C",vacant:true,yearBuilt:2001,appr:0.020,url:"https://www.immobilienscout24.de/expose/162232921",notes:"⚠ ERBPACHT bis 2092 — land not owned. Hausgeld €578 + Erbbauzins €51/mo. Kamin, Sauna, Dachterrasse, Tiefgarage. 10 months unsold. Energy C (Fernwärme). Harder to resell."}];
+  persist();
+}
+renderAll();
+</script>
+</body>
+</html>
